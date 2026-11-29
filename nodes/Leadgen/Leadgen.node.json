@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-leadgen.leadgen",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Data & Storage"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/darksider4all/n8n-nodes-leadgen?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/darksider4all/n8n-nodes-leadgen?tab=readme-ov-file"
+			}
+		]
+	}
+}

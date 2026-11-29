@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # n8n-workflow's expression runtime (isolated-vm) needs Node 24 or later.
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        # No install scripts: the native isolated-vm build is only needed inside n8n itself.
+        run: 'npm ci --ignore-scripts'
+
+      - name: Lint
+        run: 'npm run lint'
+
+      - name: Build
+        run: 'npm run build'
+
+      - name: Test
+        run: 'node --test test/'
+
+      - name: Scan the package as n8n does
+        # Lints the files `npm publish` would ship. The provenance checks need a published
+        # package, so a local scan lists them as skipped.
+        run: 'npx -y @n8n/scan-community-package@0.45.0 .'
+        env:
+          # Its n8n-workflow dependency pulls in isolated-vm; the scan does not need the native build.
+          NPM_CONFIG_IGNORE_SCRIPTS: 'true'
