@@ -15,8 +15,9 @@
 		"cui"
 	],
 	"author": {
-		"name": "leadgen-dev",
-		"email": "dev@leadgen.local"
+		"name": "Leadgen",
+		"email": "contact@adrianhomelab.com",
+		"url": "https://leadgen.adrianhomelab.com/?src=npm"
 	},
 	"repository": {
 		"type": "git",

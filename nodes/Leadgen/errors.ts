@@ -94,9 +94,18 @@ export function describeRefusal(statusCode: number, body: unknown): RefusalText 
 		};
 	}
 	if (statusCode === 402) {
+		// A full watchlist answers 402 with the watch results and `limits`; other 402s are plan or
+		// credit refusals (plan_required, paid_tool, insufficient_credits) with their own message.
+		const top = asObject(typeof body === 'string' ? undefined : body);
+		if (top && asObject(top.limits)) {
+			return {
+				message: 'The watchlist is full',
+				description: `${said}Stop watching something first (Watchlist > Remove), or see the plans at https://leadgen-checkout.adrianhomelab.com/?src=n8n`,
+			};
+		}
 		return {
-			message: 'The watchlist is full',
-			description: `${said}Stop watching something first (Watchlist > Remove), or see the plans at https://leadgen-checkout.adrianhomelab.com/?src=n8n`,
+			message: b.message ?? 'This needs a paid plan',
+			description: `${b.error ? `Code: ${b.error}. ` : ''}Plans: https://leadgen-checkout.adrianhomelab.com/?src=n8n`,
 		};
 	}
 	if (statusCode === 422) {

@@ -67,7 +67,7 @@ Notes:
 - **Split Into Items** (on by default) outputs one item per row. Turn it off to get the whole answer as one item, with `matchTotal`, `truncated`, `warnings` and the data dates in `asOf`.
 - **Limit**: list calls answer at most 100 rows. The API has no further pages. To go wider, narrow the query (county, legal form, registration window, revenue band) and run several.
 - **Match a List** sends your input items in batches of up to 500 rows. Each output item is paired with its input item. It has `status` (`matched`, `no_match`, `error` or `not_processed` once today's allowance runs out) and, when matched, the `match` and the `company`.
-- **Refusals in plain words**: a used-up daily allowance (HTTP 429) says so and links the free key; an unrecognised key (401), an invalid CUI, an unknown CUI and a full watchlist each get their own message. With **Continue On Fail** on, the message goes into the item instead of stopping the workflow.
+- **Refusals in plain words**: a used-up daily allowance (HTTP 429) says so and links the free key; an unrecognised key (401), an invalid CUI, an unknown CUI, a full watchlist and a paid-plan refusal (402) each get their own message. With **Continue On Fail** on, the message goes into the item instead of stopping the workflow.
 
 ## Examples
 
@@ -96,7 +96,7 @@ Then use an **If** node on `{{ $json.status === 'matched' }}` and write `{{ $jso
 
 ### 3. Who is behind this website, and how is it doing?
 
-**Webhook (`domain`) → Leadgen (Company > Find by Domain) → Leadgen (Financial > Get Ratios, CUI `{{ $json.cui }}`)**
+**Webhook (`domain`) → Leadgen (Company > Find by Domain) → If (`{{ $json.found }}`) → Leadgen (Financial > Get Ratios, CUI `{{ $json.match.cui }}`)**
 
 The second call returns the health score, margins and the company's percentile among firms with the same CAEN activity.
 
@@ -179,8 +179,8 @@ npm run dev               # n8n with the node loaded, on http://localhost:5678
 The package is ready but not published yet. What remains, in order:
 
 1. **npm publishing access**, one of:
-   - add an npm granular access token (read and write, scoped to `n8n-nodes-leadgen`) as the repository secret **`NPM_TOKEN`** (Settings > Secrets and variables > Actions); or
-   - after the first publish, switch to npm Trusted Publishing (package settings > Publish access > Trusted Publishers > GitHub Actions: `darksider4all` / `n8n-nodes-leadgen` / `publish.yml`) and delete the token.
+   - add an npm granular access token with read and write publish rights as the repository secret **`NPM_TOKEN`** (Settings > Secrets and variables > Actions). A token cannot be limited to a package that does not exist yet, so the first one covers all your packages; or
+   - after the first publish, switch to npm Trusted Publishing (package settings > Publish access > Trusted Publishers > GitHub Actions: `darksider4all` / `n8n-nodes-leadgen` / `publish.yml`) and delete the token, or replace it with one limited to `n8n-nodes-leadgen`.
 2. **Tag `v0.1.0`** on `main`: `git tag v0.1.0 && git push origin v0.1.0`. The **Publish** workflow checks that the tag matches `package.json`, tests, scans and runs `npm run release`, which publishes with `--provenance`. For later versions, bump `version` in `package.json` first, or run `npm run release` locally (it bumps, tags and pushes; CI publishes).
 3. **Check the published package**: `npx @n8n/scan-community-package n8n-nodes-leadgen` (this time with the provenance checks).
 4. **Submit it for verification** at <https://creators.n8n.io>. Review takes up to four weeks.

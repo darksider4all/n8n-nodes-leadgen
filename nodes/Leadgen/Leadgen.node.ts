@@ -145,10 +145,17 @@ export class Leadgen implements INodeType {
 				offset += batch.length;
 				try {
 					const answer = await send(this, matchCompanies(batch, simplify), first);
-					const results = rowsOf(answer, 'results');
+					const results = answer.results;
+					if (!Array.isArray(results) || results.length !== batch.length) {
+						throw new NodeOperationError(
+							this.getNode(),
+							`Leadgen answered ${Array.isArray(results) ? results.length : 'no'} rows for ${batch.length} sent`,
+							{ itemIndex: first },
+						);
+					}
 					batch.forEach((_, j) => {
 						returnData.push({
-							json: results[j] ?? { status: 'not_processed' },
+							json: results[j] as IDataObject,
 							pairedItem: { item: first + j },
 						});
 					});

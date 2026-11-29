@@ -240,3 +240,15 @@ test('refusals in plain words', () => {
 		assert.doesNotMatch(message, /error|problem|failure|mistake/i, `${code}: ${message}`);
 	}
 });
+
+test('402: a full watchlist versus a paid-plan refusal', () => {
+	const full = describeRefusal(402, {
+		error: 'plan_required',
+		message: 'Free holds 3.',
+		limits: { max: 3 },
+	});
+	assert.equal(full.message, 'The watchlist is full');
+	const paid = describeRefusal(402, { error: 'paid_tool', message: 'Ratios are on Pro.' });
+	assert.equal(paid.message, 'Ratios are on Pro.');
+	assert.match(paid.description, /paid_tool/);
+});
