@@ -38,7 +38,7 @@ jobs:
         run: 'npm run build'
 
       - name: Test
-        run: 'node --test test/'
+        run: 'node --test test/*.test.js'
 
       - name: Scan the package as n8n does
         # Lints the files `npm publish` would ship. The provenance checks need a published
